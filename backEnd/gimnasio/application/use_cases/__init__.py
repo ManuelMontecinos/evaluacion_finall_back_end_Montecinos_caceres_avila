@@ -19,3 +19,16 @@ from .socio_use_cases import (
     ActualizarSocioUseCase,
     EliminarSocioUseCase,
 )
+from .clase_use_cases import (
+    ListarClasesUseCase,
+    ObtenerClaseUseCase,
+    CrearClaseUseCase,
+    CambiarEstadoClaseUseCase,
+    EliminarClaseUseCase,
+)
+from .inscripcion_use_cases import (
+    ListarInscripcionesUseCase,
+    InscribirSocioUseCase,
+    DesinscribirSocioUseCase,
+    MarcarAsistenciaUseCase,
+)

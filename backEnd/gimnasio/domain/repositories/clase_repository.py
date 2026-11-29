@@ -19,5 +19,9 @@ class ClaseRepository(ABC):
         ...
 
     @abstractmethod
+    def crear_con_inscripciones(self, clase: Clase, socio_ids: List[int]) -> Clase:
+        ...
+
+    @abstractmethod
     def eliminar(self, clase_id: int) -> bool:
         ...

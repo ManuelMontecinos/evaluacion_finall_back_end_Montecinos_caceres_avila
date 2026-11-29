@@ -1,3 +1,5 @@
 from .plan_repository import DjangoPlanRepository
 from .instructor_repository import DjangoInstructorRepository
 from .socio_repository import DjangoSocioRepository
+from .clase_repository import DjangoClaseRepository
+from .inscripcion_repository import DjangoInscripcionRepository
