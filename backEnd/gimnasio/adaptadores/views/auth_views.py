@@ -10,15 +10,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from gimnasio.adaptadores.roles import rol_de
 from gimnasio_project.autenticacion import CookieTokenAuthentication
-
-
-def rol_de(user):
-    if user.is_superuser or user.groups.filter(name="administrador").exists():
-        return "administrador"
-    if user.groups.filter(name="instructor").exists():
-        return "instructor"
-    return None
 
 
 def datos_usuario(user):
