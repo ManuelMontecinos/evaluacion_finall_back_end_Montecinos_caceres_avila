@@ -22,6 +22,7 @@ from .socio_use_cases import (
 from .clase_use_cases import (
     ListarClasesUseCase,
     ObtenerClaseUseCase,
+    ObtenerDetalleClaseUseCase,
     CrearClaseUseCase,
     CambiarEstadoClaseUseCase,
     EliminarClaseUseCase,

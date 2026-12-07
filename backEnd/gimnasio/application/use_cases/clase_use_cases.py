@@ -5,10 +5,20 @@ from gimnasio.application.exceptions import (
     CambioEstadoInvalidoError,
     ClaseNoEncontradaError,
     InstructorNoEncontradoError,
+    LimiteSemanalError,
+    MembresiaVencidaError,
+    PlanNoEncontradoError,
     ReglaNegocioError,
+    SocioNoEncontradoError,
 )
 from gimnasio.domain.entities import Clase
-from gimnasio.domain.repositories import ClaseRepository, InstructorRepository
+from gimnasio.domain.repositories import (
+    ClaseRepository,
+    InscripcionRepository,
+    InstructorRepository,
+    PlanRepository,
+    SocioRepository,
+)
 
 
 class ListarClasesUseCase:
@@ -31,9 +41,46 @@ class ObtenerClaseUseCase:
 
 
 class CrearClaseUseCase:
-    def __init__(self, repo: ClaseRepository, instructores: InstructorRepository):
+    def __init__(
+        self,
+        repo: ClaseRepository,
+        instructores: InstructorRepository,
+        socios: SocioRepository,
+        planes: PlanRepository,
+        inscripciones: InscripcionRepository,
+    ):
         self.repo = repo
         self.instructores = instructores
+        self.socios = socios
+        self.planes = planes
+        self.inscripciones = inscripciones
+
+    def _validar_socios_iniciales(self, socio_ids: List[int], fecha_hora: datetime) -> None:
+        fecha_clase = fecha_hora.date()
+        for socio_id in socio_ids:
+            socio = self.socios.obtener_por_id(socio_id)
+            if socio is None:
+                raise SocioNoEncontradoError(f"No existe un socio con id {socio_id}")
+
+            fecha_venc = (
+                socio.fecha_vencimiento.date()
+                if isinstance(socio.fecha_vencimiento, datetime)
+                else socio.fecha_vencimiento
+            )
+            if fecha_venc < fecha_clase:
+                raise MembresiaVencidaError(
+                    f"La membresía de {socio.nombre} venció el {fecha_venc} (clase: {fecha_clase})"
+                )
+
+            plan = self.planes.obtener_por_id(socio.plan_id)
+            if plan is None:
+                raise PlanNoEncontradoError(f"No existe el plan con id {socio.plan_id}")
+            clases_semana = self.inscripciones.contar_por_socio_en_semana(socio_id, fecha_hora)
+            if clases_semana >= plan.clases_por_semana:
+                raise LimiteSemanalError(
+                    f"{socio.nombre} ya alcanzó el límite de {plan.clases_por_semana} "
+                    f"clases semanales de su plan '{plan.nombre}'"
+                )
 
     def ejecutar(self, datos: dict, socio_ids: Optional[List[int]] = None) -> Clase:
         instructor_id = datos["instructor_id"]
@@ -52,6 +99,7 @@ class CrearClaseUseCase:
         socios = socio_ids or datos.get("socios") or []
         if len(socios) > cupo_maximo:
             raise ReglaNegocioError("La cantidad de socios iniciales supera el cupo máximo de la clase")
+        self._validar_socios_iniciales(socios, fecha_hora)
 
         clase = Clase(
             instructor_id=instructor_id,
@@ -65,6 +113,29 @@ class CrearClaseUseCase:
         if socios:
             return self.repo.crear_con_inscripciones(clase, socios)
         return self.repo.guardar(clase)
+
+
+class ObtenerDetalleClaseUseCase:
+    def __init__(
+        self,
+        clases: ClaseRepository,
+        instructores: InstructorRepository,
+        inscripciones: InscripcionRepository,
+        socios: SocioRepository,
+    ):
+        self.clases = clases
+        self.instructores = instructores
+        self.inscripciones = inscripciones
+        self.socios = socios
+
+    def ejecutar(self, clase_id: int) -> dict:
+        clase = ObtenerClaseUseCase(self.clases).ejecutar(clase_id)
+        instructor = self.instructores.obtener_por_id(clase.instructor_id)
+        inscritos = []
+        for inscripcion in self.inscripciones.listar_por_clase(clase_id):
+            socio = self.socios.obtener_por_id(inscripcion.socio_id)
+            inscritos.append({"inscripcion": inscripcion, "socio": socio})
+        return {"clase": clase, "instructor": instructor, "inscripciones": inscritos}
 
 
 class CambiarEstadoClaseUseCase:

@@ -20,6 +20,10 @@ class DjangoInscripcionRepository(InscripcionRepository):
     def listar(self) -> List[Inscripcion]:
         return [_to_entity(m) for m in InscripcionModel.objects.order_by("-fecha_inscripcion")]
 
+    def listar_por_clase(self, clase_id: int) -> List[Inscripcion]:
+        modelos = InscripcionModel.objects.filter(clase_id=clase_id).order_by("fecha_inscripcion")
+        return [_to_entity(m) for m in modelos]
+
     def obtener(self, clase_id: int, socio_id: int) -> Optional[Inscripcion]:
         m = InscripcionModel.objects.filter(clase_id=clase_id, socio_id=socio_id).first()
         return _to_entity(m) if m else None

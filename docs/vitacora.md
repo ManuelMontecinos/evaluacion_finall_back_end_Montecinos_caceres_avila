@@ -67,3 +67,31 @@ Me encargué de las entidades `planes`, `socios`, `clases` e `inscripciones`. Es
 - `backEnd/gimnasio/application/use_cases/`: `plan_use_cases.py`, `socio_use_cases.py`
 - `backEnd/gimnasio/infrastructure/models/`: `plan.py`, `socio.py`, `clase.py`, `inscripcion.py`
 - `backEnd/gimnasio/infrastructure/repositories/`: `plan_repository.py`, `socio_repository.py`
+
+---
+
+## Semana 5 · Socios, clases e inscripciones en la API
+
+### Claudio Cáceres
+
+**Qué hice**
+Completé los serializadores y las vistas REST de socios, clases e inscripciones. Agregué las rutas de operaciones, el detalle anidado de clases y socios, y el permiso específico para que los instructores marquen asistencia solamente en sus propias clases.
+
+También incorporé al puerto e implementación de inscripciones el método `listar_por_clase`, amplié `CrearClaseUseCase` con las validaciones R2 y R3 para los socios iniciales y agregué `ObtenerDetalleClaseUseCase` para obtener instructor e inscripciones. Implementé la creación conjunta de clase e inscripciones mediante el repositorio existente con transacción.
+
+**Archivos**
+- `backEnd/gimnasio/adaptadores/serializers/socio_serializer.py`
+- `backEnd/gimnasio/adaptadores/serializers/clase_serializer.py`
+- `backEnd/gimnasio/adaptadores/serializers/inscripcion_serializer.py`
+- `backEnd/gimnasio/adaptadores/views/socio_views.py`
+- `backEnd/gimnasio/adaptadores/views/clase_views.py`
+- `backEnd/gimnasio/adaptadores/views/inscripcion_views.py`
+- `backEnd/gimnasio/adaptadores/permisos_inscripcion.py`
+- `backEnd/gimnasio/adaptadores/urls_operacion.py`
+- `backEnd/gimnasio/application/use_cases/clase_use_cases.py`
+- `backEnd/gimnasio/application/use_cases/__init__.py`
+- `backEnd/gimnasio/domain/repositories/inscripcion_repository.py`
+- `backEnd/gimnasio/infrastructure/repositories/inscripcion_repository.py`
+
+**Problemas y cómo los resolví**
+- El entorno local no tenía completo el `.env` y carecía de `SECRET_KEY`. Verifiqué el código sin modificar el archivo ni exponer credenciales, usando variables temporales únicamente para el chequeo de Django.
