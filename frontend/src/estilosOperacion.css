@@ -1,0 +1,20 @@
+.insignia {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--borde);
+  color: var(--texto);
+}
+.insignia-programada { background: var(--exito-fondo); color: var(--exito-texto); }
+.insignia-realizada { background: var(--borde); color: var(--sutil); }
+.insignia-suspendida { background: var(--error-fondo); color: var(--error-texto); }
+
+.datos-clase { display: grid; gap: 0.35rem; margin-bottom: 0.75rem; }
+.fila-inscribir { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin: 0.75rem 0; }
+.fila-inscribir label { flex: 1 1 260px; display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--sutil); }
+.formulario-ancho { max-width: 720px; }
+.totales { display: grid; gap: 0.4rem; margin: 0.5rem 0; }
+.totales .excedido { color: var(--error-texto); font-weight: 600; }
+.enlace { color: var(--primario); text-decoration: none; font-weight: 600; }
